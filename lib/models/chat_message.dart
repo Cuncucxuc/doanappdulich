@@ -1,0 +1,24 @@
+/// Model cho tin nhắn trong chatbot
+class ChatMessage {
+  final String text;
+  final bool isUser;
+  final DateTime timestamp;
+
+  const ChatMessage({
+    required this.text,
+    required this.isUser,
+    required this.timestamp,
+  });
+
+  Map<String, dynamic> toJson() => {
+        'text': text,
+        'isUser': isUser,
+        'timestamp': timestamp.toIso8601String(),
+      };
+
+  factory ChatMessage.fromJson(Map<String, dynamic> json) => ChatMessage(
+        text: json['text'] as String,
+        isUser: json['isUser'] as bool,
+        timestamp: DateTime.parse(json['timestamp'] as String),
+      );
+}
