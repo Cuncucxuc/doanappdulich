@@ -38,7 +38,7 @@
       "destination": "/build/web/main.dart.js"
     },
     {
-      "source": "/((?!build/web/).*)",
+      "source": "/:path((?!build/web/).*)",
       "destination": "/build/web/index.html"
     }
   ]
