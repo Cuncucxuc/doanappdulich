@@ -2,8 +2,12 @@
   "cleanUrls": true,
   "rewrites": [
     {
+      "source": "/(assets/.*|canvaskit/.*|favicon\\.png|flutter\\.js|flutter_bootstrap\\.js|flutter_service_worker\\.js|manifest\\.json|version\\.json|main\\.dart\\.js)",
+      "destination": "/build/web/$1"
+    },
+    {
       "source": "/(.*)",
-      "destination": "/index.html"
+      "destination": "/build/web/index.html"
     }
   ]
 }
