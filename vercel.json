@@ -2,11 +2,43 @@
   "cleanUrls": true,
   "rewrites": [
     {
-      "source": "/(assets/.*|canvaskit/.*|favicon\\.png|flutter\\.js|flutter_bootstrap\\.js|flutter_service_worker\\.js|manifest\\.json|version\\.json|main\\.dart\\.js)",
-      "destination": "/build/web/$1"
+      "source": "/assets/:path*",
+      "destination": "/build/web/assets/:path*"
     },
     {
-      "source": "/(.*)",
+      "source": "/canvaskit/:path*",
+      "destination": "/build/web/canvaskit/:path*"
+    },
+    {
+      "source": "/favicon.png",
+      "destination": "/build/web/favicon.png"
+    },
+    {
+      "source": "/flutter.js",
+      "destination": "/build/web/flutter.js"
+    },
+    {
+      "source": "/flutter_bootstrap.js",
+      "destination": "/build/web/flutter_bootstrap.js"
+    },
+    {
+      "source": "/flutter_service_worker.js",
+      "destination": "/build/web/flutter_service_worker.js"
+    },
+    {
+      "source": "/manifest.json",
+      "destination": "/build/web/manifest.json"
+    },
+    {
+      "source": "/version.json",
+      "destination": "/build/web/version.json"
+    },
+    {
+      "source": "/main.dart.js",
+      "destination": "/build/web/main.dart.js"
+    },
+    {
+      "source": "/((?!build/web/).*)",
       "destination": "/build/web/index.html"
     }
   ]
