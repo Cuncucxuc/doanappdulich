@@ -222,10 +222,20 @@ class TtsService {
 
   Future<void> speak(String text) async {
     if (text.isEmpty) return;
-    await _flutterTts.setSpeechRate(_speechRate);
-    await _flutterTts.setVolume(1.0);
-    await _flutterTts.setPitch(1.0);
-    await _flutterTts.speak(text);
+    try {
+      await _flutterTts.setLanguage("vi-VN");
+      await _flutterTts.setSpeechRate(_speechRate);
+      await _flutterTts.setVolume(1.0);
+      await _flutterTts.setPitch(1.0);
+      final result = await _flutterTts.speak(text);
+      if (result != 1) {
+        // Fallback: thử ngôn ngữ khác nếu vi-VN không hoạt động
+        await _flutterTts.setLanguage("en-US");
+        await _flutterTts.speak(text);
+      }
+    } catch (e) {
+      debugPrint('TTS Error: $e');
+    }
   }
 
   Future<void> stop() async {

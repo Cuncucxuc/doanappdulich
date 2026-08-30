@@ -90,7 +90,6 @@ class HomeScreen extends StatelessWidget {
               ],
             ),
           ),
-          floatingActionButton: _buildFab(context),
         );
       },
     );
@@ -412,34 +411,6 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  // ── FAB ─────────────────────────────────────────────────────────
-  Widget _buildFab(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(30),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF4CAF82).withValues(alpha: 0.35),
-            blurRadius: 14,
-            offset: const Offset(0, 5),
-          ),
-        ],
-      ),
-      child: FloatingActionButton.extended(
-        onPressed: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => const ChatScreen()),
-        ),
-        backgroundColor: const Color(0xFF4CAF82),
-        icon: const Icon(Icons.chat_bubble_rounded, color: Colors.white, size: 18),
-        label: const Text(
-          'Hỏi AI',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
-        ),
-        elevation: 0,
-      ),
-    );
-  }
 }
 
 // ── Card điểm đến ────────────────────────────────────────────────

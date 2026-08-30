@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/gestures.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import '../models/chat_message.dart';
 import '../services/ai_service.dart';
 import '../services/chat_history_service.dart';
@@ -246,47 +249,34 @@ class _ChatScreenState extends State<ChatScreen> {
 
   Widget _buildAppBarAvatar() {
     return Container(
-      width: 42,
-      height: 42,
-      decoration: const BoxDecoration(
-        color: Colors.white24,
+      width: 44,
+      height: 44,
+      decoration: BoxDecoration(
+        color: Colors.white,
         shape: BoxShape.circle,
+        border: Border.all(color: const Color(0xFF81C784).withValues(alpha: 0.4), width: 2.5),
       ),
       alignment: Alignment.center,
-      child: Container(
-        width: 34,
-        height: 34,
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          shape: BoxShape.circle,
-        ),
-        child: const Icon(
-          Icons.smart_toy_rounded,
-          color: Color(0xFF4CAF82),
-          size: 20,
-        ),
+      child: const Icon(
+        Icons.auto_awesome,
+        color: Color(0xFF0F5A3C),
+        size: 20,
       ),
     );
   }
 
   Widget _buildBotAvatar() {
     return Container(
-      width: 36,
-      height: 36,
-      decoration: BoxDecoration(
-        color: Colors.white,
+      width: 38,
+      height: 38,
+      decoration: const BoxDecoration(
+        color: Color(0xFF0F5A3C),
         shape: BoxShape.circle,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
       ),
+      alignment: Alignment.center,
       child: const Icon(
-        Icons.smart_toy_rounded,
-        color: Color(0xFF4CAF82),
+        Icons.auto_awesome,
+        color: Colors.white,
         size: 18,
       ),
     );
@@ -296,71 +286,140 @@ class _ChatScreenState extends State<ChatScreen> {
     final suggestions = [
       {
         'text': 'Gợi ý điểm đến đẹp',
-        'icon': Icons.location_on,
-        'color': const Color(0xFF2E7D32),
+        'subtext': 'Khám phá những địa điểm nổi bật',
+        'icon': Icons.location_on_rounded,
+        'watermark': Icons.eco_rounded,
+        'color': const Color(0xFF1E824C),
+        'bg': const Color(0xFFE8F5EE),
       },
       {
         'text': 'Món ăn đặc sản',
-        'icon': Icons.restaurant,
+        'subtext': 'Thưởng thức ẩm thực địa phương',
+        'icon': Icons.restaurant_rounded,
+        'watermark': Icons.local_dining_rounded,
         'color': const Color(0xFFEF6C00),
+        'bg': const Color(0xFFFFF3E0),
       },
       {
         'text': 'Kinh nghiệm du lịch',
-        'icon': Icons.menu_book,
+        'subtext': 'Mẹo hay và lưu ý khi đi du lịch',
+        'icon': Icons.card_travel_rounded,
+        'watermark': Icons.flight_takeoff_rounded,
         'color': const Color(0xFF1565C0),
+        'bg': const Color(0xFFE3F2FD),
       },
     ];
 
     return SizedBox(
-      height: 42,
+      height: 125,
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         itemCount: suggestions.length,
         itemBuilder: (context, index) {
           final chip = suggestions[index];
+          final color = chip['color'] as Color;
+          final bg = chip['bg'] as Color;
+          final icon = chip['icon'] as IconData;
+          final watermark = chip['watermark'] as IconData;
+
           return Padding(
-            padding: const EdgeInsets.only(right: 10),
+            padding: const EdgeInsets.only(right: 12),
             child: InkWell(
-              onTap: () {
-                _sendMessage(chip['text'] as String);
-              },
+              onTap: () => _sendMessage(chip['text'] as String),
               borderRadius: BorderRadius.circular(20),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                width: 175,
+                padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: const Color(0xFFEEF2F6),
+                    width: 1.5,
+                  ),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.04),
-                      blurRadius: 6,
-                      offset: const Offset(0, 2),
+                      color: Colors.black.withValues(alpha: 0.03),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
                     ),
                   ],
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
+                child: Stack(
+                  clipBehavior: Clip.none,
                   children: [
-                    Icon(
-                      chip['icon'] as IconData,
-                      color: chip['color'] as Color,
-                      size: 16,
+                    // Watermark icon in the background
+                    Positioned(
+                      top: -10,
+                      right: -10,
+                      child: Icon(
+                        watermark,
+                        size: 52,
+                        color: color.withValues(alpha: 0.06),
+                      ),
                     ),
-                    const SizedBox(width: 6),
-                    Text(
-                      chip['text'] as String,
-                      style: const TextStyle(
-                        color: Color(0xFF1E293B),
-                        fontWeight: FontWeight.w600,
-                        fontSize: 12.5,
+                    
+                    // Main contents
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Circular icon on top-left
+                        Container(
+                          width: 32,
+                          height: 32,
+                          decoration: BoxDecoration(
+                            color: bg,
+                            shape: BoxShape.circle,
+                          ),
+                          alignment: Alignment.center,
+                          child: Icon(
+                            icon,
+                            color: color,
+                            size: 16,
+                          ),
+                        ),
+                        const Spacer(),
+                        
+                        // Texts at bottom description
+                        Text(
+                          chip['text'] as String,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Color(0xFF1E293B),
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          chip['subtext'] as String,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Color(0xFF64748B),
+                            fontSize: 10,
+                          ),
+                        ),
+                      ],
+                    ),
+                    
+                    // Arrow chevron bottom-right
+                    Positioned(
+                      bottom: 0,
+                      right: 0,
+                      child: Icon(
+                        Icons.chevron_right_rounded,
+                        color: color,
+                        size: 16,
                       ),
                     ),
                   ],
                 ),
               ),
             ),
-          );
+          ).animate().fadeIn(delay: (index * 120).ms).slideX(begin: 0.15, end: 0, curve: Curves.easeOutQuad);
         },
       ),
     );
@@ -369,13 +428,24 @@ class _ChatScreenState extends State<ChatScreen> {
   Widget _buildInputRow() {
     return Container(
       padding: EdgeInsets.only(
-        left: 12,
-        right: 12,
-        top: 8,
-        bottom: 12 + MediaQuery.of(context).padding.bottom,
+        left: 16,
+        right: 16,
+        top: 10,
+        bottom: 16 + MediaQuery.of(context).padding.bottom,
       ),
-      color: Colors.transparent,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 16,
+            offset: const Offset(0, -4),
+          ),
+        ],
+      ),
       child: SafeArea(
+        top: false,
         child: Row(
           children: [
             // Microphone Button on the left
@@ -389,37 +459,32 @@ class _ChatScreenState extends State<ChatScreen> {
                 }
               },
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 10),
             
             // Text Input Field in the middle
             Expanded(
               child: Container(
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(24),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.05),
-                      blurRadius: 6,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
+                  color: const Color(0xFFF1F5F9), // Subtle grey backdrop
+                  borderRadius: BorderRadius.circular(26),
                 ),
                 child: TextField(
                   controller: _controller,
                   decoration: const InputDecoration(
                     hintText: 'Hỏi về du lịch...',
+                    hintStyle: TextStyle(color: Colors.black38, fontSize: 14),
                     border: InputBorder.none,
-                    contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                    contentPadding: EdgeInsets.symmetric(horizontal: 18, vertical: 10),
                   ),
                   maxLines: 4,
                   minLines: 1,
+                  style: const TextStyle(fontSize: 14.5),
                   onSubmitted: _sendMessage,
                   textInputAction: TextInputAction.send,
                 ),
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 10),
             
             // Send Button on the right
             GestureDetector(
@@ -428,26 +493,108 @@ class _ChatScreenState extends State<ChatScreen> {
                 width: 44,
                 height: 44,
                 decoration: const BoxDecoration(
-                  color: Color(0xFF4CAF82),
+                  color: Color(0xFF0F5A3C),
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black26,
-                      blurRadius: 4,
-                      offset: Offset(0, 2),
+                      color: Colors.black12,
+                      blurRadius: 6,
+                      offset: Offset(0, 3),
                     ),
                   ],
                 ),
                 child: const Icon(
                   Icons.send_rounded,
                   color: Colors.white,
-                  size: 18,
+                  size: 16,
                 ),
               ),
             ),
           ],
         ),
       ),
+    );
+  }
+
+  List<TextSpan> _parseSpans(String text, TextStyle baseStyle, Color linkColor) {
+    final RegExp markdownLinkRegExp = RegExp(r'\[([^\]]+)\]\((https?://[^\s)]+)\)');
+    final RegExp boldRegExp = RegExp(r'\*\*([^*]+)\*\*');
+        
+    final List<TextSpan> spans = [];
+    int start = 0;
+    
+    void parseBoldText(String segmentText, TextStyle style) {
+      int segmentStart = 0;
+      for (final Match boldMatch in boldRegExp.allMatches(segmentText)) {
+        if (boldMatch.start > segmentStart) {
+          spans.add(TextSpan(
+            text: segmentText.substring(segmentStart, boldMatch.start),
+            style: style,
+          ));
+        }
+        spans.add(TextSpan(
+          text: boldMatch.group(1),
+          style: style.copyWith(fontWeight: FontWeight.bold),
+        ));
+        segmentStart = boldMatch.end;
+      }
+      if (segmentStart < segmentText.length) {
+        spans.add(TextSpan(
+          text: segmentText.substring(segmentStart),
+          style: style,
+        ));
+      }
+    }
+
+    for (final Match linkMatch in markdownLinkRegExp.allMatches(text)) {
+      if (linkMatch.start > start) {
+        final String beforeText = text.substring(start, linkMatch.start);
+        parseBoldText(beforeText, baseStyle);
+      }
+      
+      final String linkText = (linkMatch.group(1) ?? '').replaceAll('**', '');
+      final String urlString = linkMatch.group(2) ?? '';
+      
+      spans.add(TextSpan(
+        text: linkText,
+        style: baseStyle.copyWith(
+          color: linkColor,
+          fontWeight: FontWeight.bold,
+          decoration: TextDecoration.underline,
+        ),
+        recognizer: TapGestureRecognizer()
+          ..onTap = () async {
+            try {
+              final String encodedUrl = Uri.encodeFull(urlString.trim());
+              final Uri uri = Uri.parse(encodedUrl);
+              if (await canLaunchUrl(uri)) {
+                await launchUrl(uri, mode: LaunchMode.externalApplication);
+              }
+            } catch (e) {
+              debugPrint('Error launching URL: $e');
+            }
+          },
+      ));
+      
+      start = linkMatch.end;
+    }
+    
+    if (start < text.length) {
+      parseBoldText(text.substring(start), baseStyle);
+    }
+    
+    return spans;
+  }
+
+  Widget _buildParsedMessageText(String text, TextStyle baseStyle, Color linkColor) {
+    final List<TextSpan> spans = _parseSpans(text, baseStyle, linkColor);
+    
+    if (spans.isEmpty) {
+      return Text(text, style: baseStyle);
+    }
+    
+    return RichText(
+      text: TextSpan(children: spans),
     );
   }
 
@@ -465,19 +612,23 @@ class _ChatScreenState extends State<ChatScreen> {
             constraints: BoxConstraints(
               maxWidth: MediaQuery.of(context).size.width * 0.72,
             ),
-            decoration: const BoxDecoration(
-              color: Color(0xFF4CAF82),
-              borderRadius: BorderRadius.only(
-                topLeft: Radius.circular(20),
-                topRight: Radius.circular(20),
-                bottomLeft: Radius.circular(20),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFF1E824C), Color(0xFF0F5A3C)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(22),
+                topRight: Radius.circular(22),
+                bottomLeft: Radius.circular(22),
                 bottomRight: Radius.circular(4),
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black12,
-                  blurRadius: 6,
-                  offset: Offset(0, 3),
+                  color: const Color(0xFF0F5A3C).withValues(alpha: 0.2),
+                  blurRadius: 10,
+                  offset: const Offset(0, 5),
                 ),
               ],
             ),
@@ -485,13 +636,14 @@ class _ChatScreenState extends State<ChatScreen> {
               crossAxisAlignment: CrossAxisAlignment.end,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
+                _buildParsedMessageText(
                   message.text,
-                  style: const TextStyle(
+                  const TextStyle(
                     color: Colors.white,
                     fontSize: 14.5,
                     height: 1.4,
                   ),
+                  const Color(0xFFE8F5EE),
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -514,23 +666,22 @@ class _ChatScreenState extends State<ChatScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _buildBotAvatar(),
-            const SizedBox(width: 8),
-            Flexible(
+            const SizedBox(width: 10),
+            Expanded(
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                decoration: const BoxDecoration(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(4),
-                    topRight: Radius.circular(20),
-                    bottomLeft: Radius.circular(20),
-                    bottomRight: Radius.circular(20),
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(
+                    color: const Color(0xFFEEF2F6),
+                    width: 1.5,
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black12,
-                      blurRadius: 8,
-                      offset: Offset(0, 3),
+                      color: Colors.black.withValues(alpha: 0.02),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
                     ),
                   ],
                 ),
@@ -538,27 +689,50 @@ class _ChatScreenState extends State<ChatScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
+                    // Sparkles indicator row
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.auto_awesome, 
+                          color: Color(0xFF1E824C), 
+                          size: 12,
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          'Trợ lý AI',
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.bold,
+                            color: const Color(0xFF1E824C),
+                            letterSpacing: 0.3,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    _buildParsedMessageText(
                       message.text,
-                      style: const TextStyle(
-                        color: Colors.black87,
-                        fontSize: 14.5,
+                      const TextStyle(
+                        color: Color(0xFF1E293B),
+                        fontSize: 15,
                         height: 1.45,
                       ),
+                      const Color(0xFF1E824C),
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 10),
                     Text(
                       formattedTime,
                       style: TextStyle(
-                        color: Colors.grey[500],
-                        fontSize: 10.5,
+                        color: Colors.grey[400],
+                        fontSize: 10,
                       ),
                     ),
                   ],
                 ),
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 10),
             GestureDetector(
               onTap: () {
                 if (isPlaying) {
@@ -568,25 +742,30 @@ class _ChatScreenState extends State<ChatScreen> {
                 }
               },
               child: Container(
-                width: 36,
-                height: 36,
+                width: 38,
+                height: 38,
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: isPlaying ? const Color(0xFFE8F5EE) : Colors.white,
                   shape: BoxShape.circle,
+                  border: Border.all(
+                    color: isPlaying ? const Color(0xFF1E824C).withValues(alpha: 0.3) : const Color(0xFFE2E8F0),
+                    width: 1.2,
+                  ),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.06),
-                      blurRadius: 4,
-                      offset: const Offset(0, 2),
+                      color: Colors.black.withValues(alpha: 0.04),
+                      blurRadius: 6,
+                      offset: const Offset(0, 3),
                     ),
                   ],
                 ),
                 child: Icon(
                   isPlaying ? Icons.volume_up_rounded : Icons.volume_mute_rounded,
-                  color: isPlaying ? const Color(0xFF4CAF82) : Colors.grey[600],
+                  color: isPlaying ? const Color(0xFF1E824C) : const Color(0xFF4CAF82),
                   size: 18,
                 ),
-              ),
+              ).animate(target: isPlaying ? 1.0 : 0.0)
+               .scaleXY(begin: 1.0, end: 1.15, duration: 400.ms, curve: Curves.easeInOut),
             ),
           ],
         ),
@@ -605,31 +784,28 @@ class _ChatScreenState extends State<ChatScreen> {
             _buildBotAvatar(),
             const SizedBox(width: 8),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              decoration: const BoxDecoration(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+              decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.only(
+                borderRadius: const BorderRadius.only(
                   topLeft: Radius.circular(4),
-                  topRight: Radius.circular(20),
-                  bottomLeft: Radius.circular(20),
-                  bottomRight: Radius.circular(20),
+                  topRight: Radius.circular(22),
+                  bottomLeft: Radius.circular(22),
+                  bottomRight: Radius.circular(22),
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black12,
-                    blurRadius: 8,
-                    offset: Offset(0, 3),
-                  ),
-                ],
+                border: Border.all(
+                  color: const Color(0xFFE2E8F0),
+                  width: 1,
+                ),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  _dot(),
-                  const SizedBox(width: 6),
-                  _dot(),
-                  const SizedBox(width: 6),
-                  _dot(),
+                  _dot(0),
+                  const SizedBox(width: 5),
+                  _dot(1),
+                  const SizedBox(width: 5),
+                  _dot(2),
                 ],
               ),
             ),
@@ -639,117 +815,142 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
-  Widget _dot() {
+  Widget _dot(int index) {
     return Container(
-      width: 8,
-      height: 8,
+      width: 7,
+      height: 7,
       decoration: const BoxDecoration(
-        color: Color(0xFF4CAF82),
+        color: Color(0xFF1E824C),
         shape: BoxShape.circle,
       ),
-    );
+    )
+      .animate(onPlay: (controller) => controller.repeat(reverse: true))
+      .scaleXY(
+        begin: 0.5, 
+        end: 1.25, 
+        duration: 600.ms, 
+        delay: (index * 150).ms, 
+        curve: Curves.easeInOut,
+      );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F6F6),
-      appBar: AppBar(
-        title: Row(
-          children: [
-            _buildAppBarAvatar(),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
+      backgroundColor: const Color(0xFFF8FAFC),
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(100),
+        child: Container(
+          decoration: const BoxDecoration(
+            borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
+            gradient: LinearGradient(
+              colors: [Color(0xFF0F5A3C), Color(0xFF1E824C)],
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+            ),
+          ),
+          child: SafeArea(
+            bottom: false,
+            child: Container(
+              height: 70,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
                 children: [
-                  const Text(
-                    'Trợ lý du lịch AI',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 17,
-                      color: Colors.white,
+                  // Back button
+                  GestureDetector(
+                    onTap: () => Navigator.of(context).pop(),
+                    child: Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.12),
+                        shape: BoxShape.circle,
+                      ),
+                      alignment: Alignment.center,
+                      child: const Icon(
+                        Icons.arrow_back_rounded,
+                        color: Colors.white,
+                        size: 20,
+                      ),
                     ),
                   ),
-                  Text(
-                    'Hỏi đáp, gợi ý điểm đến',
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: Colors.white.withValues(alpha: 0.8),
+                  const SizedBox(width: 12),
+                  
+                  // Sparkles Circle logo
+                  _buildAppBarAvatar(),
+                  const SizedBox(width: 12),
+                  
+                  // Title & Status
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Text(
+                          'Trợ lý du lịch AI',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 18,
+                            color: Colors.white,
+                            letterSpacing: 0.1,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Row(
+                          children: [
+                            Container(
+                              width: 6,
+                              height: 6,
+                              decoration: const BoxDecoration(
+                                color: Color(0xFF81C784),
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            const SizedBox(width: 5),
+                            Text(
+                              'Đang hoạt động',
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: Colors.white.withValues(alpha: 0.85),
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  
+
+                  GestureDetector(
+                    onTap: _clearChat,
+                    child: Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.12),
+                        shape: BoxShape.circle,
+                      ),
+                      alignment: Alignment.center,
+                      child: const Icon(
+                        Icons.delete_outline_rounded,
+                        color: Colors.white,
+                        size: 20,
+                      ),
                     ),
                   ),
                 ],
               ),
             ),
-          ],
-        ),
-        actions: [
-          PopupMenuButton<bool>(
-            icon: Icon(
-              _ttsService.isFemale ? Icons.face_3 : Icons.face,
-              color: Colors.white,
-            ),
-            tooltip: 'Chọn giọng nói',
-            onSelected: (bool isFemale) async {
-              await _ttsService.setGender(isFemale);
-              setState(() {});
-              if (_currentlyPlayingText.isNotEmpty) {
-                _speakTts(_currentlyPlayingText);
-              }
-            },
-            itemBuilder: (context) => [
-              const PopupMenuItem(
-                value: true,
-                child: Row(
-                  children: [
-                    Icon(Icons.face_3, color: Color(0xFF4CAF82)),
-                    SizedBox(width: 8),
-                    Text('Giọng Nữ (Mặc định)'),
-                  ],
-                ),
-              ),
-              const PopupMenuItem(
-                value: false,
-                child: Row(
-                  children: [
-                    Icon(Icons.face, color: Color(0xFF4CAF82)),
-                    SizedBox(width: 8),
-                    Text('Giọng Nam'),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          IconButton(
-            icon: const Icon(Icons.delete_outline_rounded, color: Colors.white),
-            tooltip: 'Xóa lịch sử chat',
-            onPressed: _clearChat,
-          ),
-          const SizedBox(width: 8),
-        ],
-        flexibleSpace: Container(
-          decoration: const BoxDecoration(
-            borderRadius: BorderRadius.vertical(bottom: Radius.circular(20)),
-            gradient: LinearGradient(
-              colors: [Color(0xFF4CAF82), Color(0xFF388E5E)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
           ),
         ),
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(bottom: Radius.circular(20)),
-        ),
-        foregroundColor: Colors.white,
-        elevation: 0,
       ),
       body: Column(
         children: [
           Expanded(
             child: ListView.builder(
               controller: _scrollController,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
               itemCount: _messages.length + (_isLoading ? 1 : 0),
               itemBuilder: (context, index) {
                 if (index == _messages.length) {
@@ -760,7 +961,7 @@ class _ChatScreenState extends State<ChatScreen> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.only(bottom: 12),
             child: _buildSuggestionChips(),
           ),
           _buildInputRow(),
@@ -831,21 +1032,21 @@ class _MicPulseButtonState extends State<_MicPulseButton> with SingleTickerProvi
               height: 44,
               decoration: BoxDecoration(
                 color: widget.isListening 
-                    ? Colors.red.withValues(alpha: 0.15) 
-                    : const Color(0xFFE0F2F1),
+                    ? Colors.redAccent.withValues(alpha: 0.15) 
+                    : const Color(0xFFE8F5EE),
                 shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.04),
-                    blurRadius: 4,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
+                border: Border.all(
+                  color: widget.isListening 
+                      ? Colors.redAccent.withValues(alpha: 0.3) 
+                      : const Color(0xFFC8E6C9),
+                  width: 1.2,
+                ),
               ),
+              alignment: Alignment.center,
               child: Icon(
                 widget.isListening ? Icons.mic_rounded : Icons.mic_none_rounded,
-                color: widget.isListening ? Colors.red : const Color(0xFF4CAF82),
-                size: 22,
+                color: widget.isListening ? Colors.redAccent : const Color(0xFF0F5A3C),
+                size: 20,
               ),
             ),
           );

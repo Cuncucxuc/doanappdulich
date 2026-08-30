@@ -18,6 +18,8 @@ import 'providers/travel_post_provider.dart';
 import 'providers/comment_provider.dart';
 import 'screens/community_screen.dart';
 import 'screens/tour_routes_screen.dart';
+import 'screens/rest_screen.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -119,7 +121,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     const HomeScreen(),
     const CommunityScreen(),
     const DestinationsScreen(),
-    const ChatScreen(),
+    const RestScreen(),
     const FavoritesScreen(),
     const TourRoutesScreen(),
   ];
@@ -131,6 +133,72 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         index: _currentIndex,
         children: _screens,
       ),
+      floatingActionButton: _currentIndex == 1
+          ? null
+          : Container(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF388E5E).withValues(alpha: 0.35),
+                    blurRadius: 16,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
+              ),
+              child: FloatingActionButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const ChatScreen(),
+                    ),
+                  );
+                },
+                backgroundColor: Colors.transparent,
+                elevation: 0,
+                highlightElevation: 0,
+                shape: const CircleBorder(),
+                child: Ink(
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [Color(0xFF4CAF82), Color(0xFF2E7D52)],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Container(
+                    width: 56,
+                    height: 56,
+                    alignment: Alignment.center,
+                    child: const Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        Icon(
+                          Icons.chat_bubble_rounded,
+                          color: Colors.white,
+                          size: 22,
+                        ),
+                        Positioned(
+                          right: 12,
+                          top: 12,
+                          child: Icon(
+                            Icons.auto_awesome_rounded,
+                            color: Colors.amberAccent,
+                            size: 13,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            )
+              .animate(onPlay: (controller) => controller.repeat(reverse: true))
+              .slideY(begin: 0, end: -0.06, duration: 1500.ms, curve: Curves.easeInOut)
+              .then()
+              .shake(delay: 5000.ms, duration: 800.ms),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _currentIndex,
         onDestinationSelected: (index) => setState(() => _currentIndex = index),
@@ -155,9 +223,9 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             label: 'Điểm đến',
           ),
           NavigationDestination(
-            icon: Icon(Icons.chat_bubble_outline_rounded),
-            selectedIcon: Icon(Icons.chat_bubble_rounded),
-            label: 'Chat AI',
+            icon: Icon(Icons.hotel_outlined),
+            selectedIcon: Icon(Icons.hotel),
+            label: 'Nghỉ ngơi',
           ),
           NavigationDestination(
             icon: Icon(Icons.favorite_outline),

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../models/destination.dart';
 import '../providers/favorite_provider.dart';
 import 'chat_screen.dart';
+import 'rest_screen.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../providers/review_provider.dart';
 import '../providers/auth_provider.dart';
@@ -389,52 +390,88 @@ class _DestinationDetailScreenState extends State<DestinationDetailScreen> {
           ],
         ),
         child: SafeArea(
-          child: Row(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Expanded(
-                child: FilledButton.icon(
-                  onPressed: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => ChatScreen(
-                        initialQuestion: 'Cho tôi biết thêm về ${destination.name}',
+              Row(
+                children: [
+                  Expanded(
+                    child: FilledButton.icon(
+                      onPressed: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => ChatScreen(
+                            initialQuestion: 'Cho tôi biết thêm về ${destination.name}',
+                          ),
+                        ),
+                      ),
+                      icon: const Icon(Icons.chat_bubble_rounded),
+                      label: const Text('Hỏi AI về địa điểm'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: const Color(0xFF388E5E),
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                       ),
                     ),
                   ),
-                  icon: const Icon(Icons.chat_bubble_rounded),
-                  label: const Text('Hỏi AI về địa điểm'),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFF388E5E),
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => RestScreen(
+                              initialDestinationName: destination.name,
+                            ),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.hotel_rounded, size: 18),
+                      label: const Text('Chỗ nghỉ gần đây'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: const Color(0xFF388E5E),
+                        side: const BorderSide(color: Color(0xFF388E5E)),
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
                     ),
                   ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              OutlinedButton.icon(
-                onPressed: () async {
-                  final String query = Uri.encodeComponent(destination.location);
-                  final Uri url = Uri.parse('https://www.google.com/maps/dir/?api=1&destination=$query');
-                  if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Không thể mở Google Maps')),
-                      );
-                    }
-                  }
-                },
-                icon: const Icon(Icons.directions),
-                label: const Text('Chỉ đường'),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFF388E5E),
-                  side: const BorderSide(color: Color(0xFF388E5E)),
-                  padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () async {
+                        final String query = Uri.encodeComponent(destination.location);
+                        final Uri url = Uri.parse('https://www.google.com/maps/dir/?api=1&destination=$query');
+                        if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Không thể mở Google Maps')),
+                            );
+                          }
+                        }
+                      },
+                      icon: const Icon(Icons.directions_rounded, size: 18),
+                      label: const Text('Chỉ đường đi'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: const Color(0xFF388E5E),
+                        side: const BorderSide(color: Color(0xFF388E5E)),
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                    ),
                   ),
-                ),
+                ],
               ),
             ],
           ),
