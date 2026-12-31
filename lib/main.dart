@@ -16,6 +16,7 @@ import 'providers/review_provider.dart';
 import 'providers/destination_provider.dart';
 import 'providers/travel_post_provider.dart';
 import 'providers/comment_provider.dart';
+import 'providers/accommodation_provider.dart';
 import 'screens/community_screen.dart';
 import 'screens/tour_routes_screen.dart';
 import 'screens/rest_screen.dart';
@@ -58,6 +59,7 @@ class TravelGuideApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => DestinationProvider()),
         ChangeNotifierProvider(create: (_) => TravelPostProvider()),
         ChangeNotifierProvider(create: (_) => CommentProvider()),
+        ChangeNotifierProvider(create: (_) => AccommodationProvider()),
       ],
       child: MaterialApp(
         title: 'Hướng dẫn Du lịch',

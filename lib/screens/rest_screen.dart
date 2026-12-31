@@ -1,47 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-
-class DestinationPoint {
-  final String id;
-  final String name;
-  final double latitude;
-  final double longitude;
-
-  const DestinationPoint({
-    required this.id,
-    required this.name,
-    required this.latitude,
-    required this.longitude,
-  });
-}
-
-class Accommodation {
-  final String id;
-  final String name;
-  final String address;
-  final double latitude;
-  final double longitude;
-  final String imageUrl;
-  final double rating;
-  final String phone;
-  final bool isHotel; // true = Khách sạn, false = Nhà nghỉ
-  final String destinationId;
-
-  Accommodation({
-    required this.id,
-    required this.name,
-    required this.address,
-    required this.latitude,
-    required this.longitude,
-    required this.imageUrl,
-    required this.rating,
-    required this.phone,
-    required this.isHotel,
-    required this.destinationId,
-  });
-}
+import '../models/accommodation.dart';
+import '../providers/accommodation_provider.dart';
 
 class RestScreen extends StatefulWidget {
   final String? initialDestinationId;
@@ -75,149 +38,6 @@ class _RestScreenState extends State<RestScreen> {
   bool _isUserNearDestination = false;
   String _nearDestinationName = '';
   String _filterType = 'all'; // 'all', 'hotel', 'motel'
-
-  // Danh sách các chỗ nghỉ phân theo điểm du lịch
-  final List<Accommodation> _accommodations = [
-    // TP. Thái Nguyên (tp_tn)
-    Accommodation(
-      id: 'h1',
-      name: 'Khách sạn Plaza Thái Nguyên',
-      address: '15 Hoàng Văn Thụ, TP. Thái Nguyên',
-      latitude: 21.5932,
-      longitude: 105.8425,
-      imageUrl: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=500&auto=format&fit=crop&q=80',
-      rating: 4.7,
-      phone: '02083658888',
-      isHotel: true,
-      destinationId: 'tp_tn',
-    ),
-    Accommodation(
-      id: 'h2',
-      name: 'Khách sạn Đông Á Plaza',
-      address: '668 Phan Đình Phùng, TP. Thái Nguyên',
-      latitude: 21.5815,
-      longitude: 105.8351,
-      imageUrl: 'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=500&auto=format&fit=crop&q=80',
-      rating: 4.5,
-      phone: '02083756888',
-      isHotel: true,
-      destinationId: 'tp_tn',
-    ),
-    Accommodation(
-      id: 'h3',
-      name: 'Grace Hotel & Spa',
-      address: 'KĐT Crown Villas, Gia Sàng, TP. Thái Nguyên',
-      latitude: 21.5794,
-      longitude: 105.8561,
-      imageUrl: 'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=500&auto=format&fit=crop&q=80',
-      rating: 4.8,
-      phone: '0983123456',
-      isHotel: true,
-      destinationId: 'tp_tn',
-    ),
-    Accommodation(
-      id: 'm1',
-      name: 'Nhà nghỉ An Bình',
-      address: 'Ngõ 12 Đường Quang Trung, TP. Thái Nguyên',
-      latitude: 21.5975,
-      longitude: 105.8282,
-      imageUrl: 'https://images.unsplash.com/photo-1561501900-3701fa6a0904?w=500&auto=format&fit=crop&q=80',
-      rating: 4.0,
-      phone: '0974555666',
-      isHotel: false,
-      destinationId: 'tp_tn',
-    ),
-
-    // Hồ Núi Cốc (hnc)
-    Accommodation(
-      id: 'h_hnc1',
-      name: 'Khách sạn Đông Á Hồ Núi Cốc',
-      address: 'Khu du lịch Hồ Núi Cốc, Thái Nguyên',
-      latitude: 21.5712,
-      longitude: 105.7135,
-      imageUrl: 'https://images.unsplash.com/photo-1582719508461-905c673771fd?w=500&auto=format&fit=crop&q=80',
-      rating: 4.4,
-      phone: '02083825555',
-      isHotel: true,
-      destinationId: 'hnc',
-    ),
-    Accommodation(
-      id: 'm_hnc2',
-      name: 'Nhà nghỉ Công đoàn Hồ Núi Cốc',
-      address: 'Khu Nam Hồ Núi Cốc, Tân Thái, Đại Từ',
-      latitude: 21.5684,
-      longitude: 105.7089,
-      imageUrl: 'https://images.unsplash.com/photo-1596394516093-501ba68a0ba6?w=500&auto=format&fit=crop&q=80',
-      rating: 4.1,
-      phone: '02083825666',
-      isHotel: false,
-      destinationId: 'hnc',
-    ),
-    Accommodation(
-      id: 'h_hnc3',
-      name: 'Phúc Xuân Resort',
-      address: 'Đường Tố Hữu, Phúc Xuân, Thái Nguyên',
-      latitude: 21.5835,
-      longitude: 105.7256,
-      imageUrl: 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=500&auto=format&fit=crop&q=80',
-      rating: 4.6,
-      phone: '0915666777',
-      isHotel: true,
-      destinationId: 'hnc',
-    ),
-
-    // Đồi chè Tân Cương (tcuong)
-    Accommodation(
-      id: 'm_tc1',
-      name: 'Homestay Tân Cương Chè',
-      address: 'Xóm Hồng Thái II, Tân Cương, TP. Thái Nguyên',
-      latitude: 21.5762,
-      longitude: 105.7495,
-      imageUrl: 'https://images.unsplash.com/photo-1561501900-3701fa6a0904?w=500&auto=format&fit=crop&q=80',
-      rating: 4.7,
-      phone: '0989222333',
-      isHotel: false,
-      destinationId: 'tcuong',
-    ),
-    Accommodation(
-      id: 'm_tc2',
-      name: 'Nhà nghỉ Green Tea Hill',
-      address: 'Ngã ba Tân Cương, Quyết Thắng, Thái Nguyên',
-      latitude: 21.5802,
-      longitude: 105.7535,
-      imageUrl: 'https://images.unsplash.com/photo-1598928506311-c55ded91a20c?w=500&auto=format&fit=crop&q=80',
-      rating: 4.2,
-      phone: '0978999888',
-      isHotel: false,
-      destinationId: 'tcuong',
-    ),
-
-    // ATK Định Hóa (atk)
-    Accommodation(
-      id: 'm_atk1',
-      name: 'Nhà nghỉ Đèo De',
-      address: 'Khu vực Đèo De, Phú Đình, Định Hóa',
-      latitude: 21.9075,
-      longitude: 105.6288,
-      imageUrl: 'https://images.unsplash.com/photo-1590490360182-c33d57733427?w=500&auto=format&fit=crop&q=80',
-      rating: 4.2,
-      phone: '0987111222',
-      isHotel: false,
-      destinationId: 'atk',
-    ),
-    Accommodation(
-      id: 'm_atk2',
-      name: 'Nhà nghỉ ATK Định Hóa',
-      address: 'TT. Chợ Chu, Định Hóa, Thái Nguyên',
-      latitude: 21.9212,
-      longitude: 105.6425,
-      imageUrl: 'https://images.unsplash.com/photo-1505691938895-1758d7feb511?w=500&auto=format&fit=crop&q=80',
-      rating: 4.0,
-      phone: '0976333444',
-      isHotel: false,
-      destinationId: 'atk',
-    ),
-  ];
 
   @override
   void initState() {
@@ -386,11 +206,13 @@ class _RestScreenState extends State<RestScreen> {
   @override
   Widget build(BuildContext context) {
     final hasRouteBack = Navigator.canPop(context);
+    final accommodationProvider = context.watch<AccommodationProvider>();
 
-    // Lọc theo tuyển địa điểm được chọn
-    List<Accommodation> filteredList = _accommodations
-        .where((acc) => acc.destinationId == _selectedDestinationId)
-        .toList();
+    // Lọc theo điểm du lịch và loại hình từ dữ liệu Firebase
+    final List<Accommodation> filteredList = accommodationProvider.filter(
+      destinationId: _selectedDestinationId,
+      filterType: _filterType,
+    );
 
     // Sắp xếp theo khoảng cách
     filteredList.sort((a, b) {
@@ -399,18 +221,14 @@ class _RestScreenState extends State<RestScreen> {
       return distA.compareTo(distB);
     });
 
-    // Lọc theo loại (Khách sạn / Nhà nghỉ)
-    if (_filterType == 'hotel') {
-      filteredList = filteredList.where((a) => a.isHotel).toList();
-    } else if (_filterType == 'motel') {
-      filteredList = filteredList.where((a) => !a.isHotel).toList();
-    }
-
     final currentDestName = _destinations.firstWhere((d) => d.id == _selectedDestinationId).name;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF4F7F5),
-      body: CustomScrollView(
+      body: RefreshIndicator(
+        color: const Color(0xFF4CAF82),
+        onRefresh: () => accommodationProvider.refresh(),
+        child: CustomScrollView(
         slivers: [
           // AppBar
           SliverAppBar(
@@ -645,50 +463,90 @@ class _RestScreenState extends State<RestScreen> {
             ),
           ),
 
-          // Danh sách
+          // Danh sách từ Firebase
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 100),
-            sliver: filteredList.isEmpty
-                ? SliverFillRemaining(
+            sliver: accommodationProvider.isLoading
+                ? const SliverFillRemaining(
                     hasScrollBody: false,
-                    child: Container(
-                      padding: const EdgeInsets.only(top: 40),
-                      alignment: Alignment.center,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.hotel_class_outlined, size: 48, color: Colors.grey[300]),
-                          const SizedBox(height: 12),
-                          Text(
-                            'Chưa có dữ liệu chỗ nghỉ quanh $currentDestName.',
-                            style: TextStyle(color: Colors.grey[500], fontSize: 13.5),
-                          ),
-                        ],
+                    child: Center(
+                      child: Padding(
+                        padding: EdgeInsets.only(top: 40),
+                        child: CircularProgressIndicator(color: Color(0xFF4CAF82)),
                       ),
                     ),
                   )
-                : SliverList(
-                    delegate: SliverChildBuilderDelegate(
-                      (context, index) {
-                        final item = filteredList[index];
-                        final distance = _calculateDistance(item.latitude, item.longitude);
-                        return _AccommodationCard(
-                          item: item,
-                          distance: distance,
-                          useGPS: _useGPS,
-                          destinationName: currentDestName,
-                          onRoutePressed: () => _openGoogleMapsRoute(item),
-                          onCallPressed: () => _callAccommodation(item.phone),
-                        )
-                            .animate()
-                            .fadeIn(delay: (index * 80).ms)
-                            .slideY(begin: 0.08, end: 0, delay: (index * 80).ms);
-                      },
-                      childCount: filteredList.length,
-                    ),
-                  ),
+                : accommodationProvider.error != null
+                    ? SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: Container(
+                          padding: const EdgeInsets.only(top: 40),
+                          alignment: Alignment.center,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.cloud_off_outlined, size: 48, color: Colors.red[300]),
+                              const SizedBox(height: 12),
+                              Text(
+                                accommodationProvider.error!,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(color: Colors.grey[600], fontSize: 13),
+                              ),
+                              const SizedBox(height: 12),
+                              FilledButton.icon(
+                                onPressed: () => accommodationProvider.refresh(),
+                                icon: const Icon(Icons.refresh, size: 16),
+                                label: const Text('Thử lại'),
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: const Color(0xFF4CAF82),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      )
+                    : filteredList.isEmpty
+                        ? SliverFillRemaining(
+                            hasScrollBody: false,
+                            child: Container(
+                              padding: const EdgeInsets.only(top: 40),
+                              alignment: Alignment.center,
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(Icons.hotel_class_outlined, size: 48, color: Colors.grey[300]),
+                                  const SizedBox(height: 12),
+                                  Text(
+                                    'Chưa có dữ liệu chỗ nghỉ quanh $currentDestName.',
+                                    style: TextStyle(color: Colors.grey[500], fontSize: 13.5),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          )
+                        : SliverList(
+                            delegate: SliverChildBuilderDelegate(
+                              (context, index) {
+                                final item = filteredList[index];
+                                final distance = _calculateDistance(item.latitude, item.longitude);
+                                return _AccommodationCard(
+                                  item: item,
+                                  distance: distance,
+                                  useGPS: _useGPS,
+                                  destinationName: currentDestName,
+                                  onRoutePressed: () => _openGoogleMapsRoute(item),
+                                  onCallPressed: () => _callAccommodation(item.phone),
+                                )
+                                    .animate()
+                                    .fadeIn(delay: (index * 80).ms)
+                                    .slideY(begin: 0.08, end: 0, delay: (index * 80).ms);
+                              },
+                              childCount: filteredList.length,
+                            ),
+                          ),
           ),
         ],
+      ),
       ),
     );
   }
